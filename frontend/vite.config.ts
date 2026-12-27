@@ -1,0 +1,22 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// 로컬 개발: 브라우저는 5173(Vite)으로만 요청하고, /api 요청은 Vite 가 8080(Spring Boot)으로 프록시한다.
+// → 브라우저 입장에서 같은 출처(5173) 요청이므로 CORS 가 필요 없다.
+// 운영(단일 서버 배포): `npm run build` 산출물(dist)을 backend 정적 리소스로 복사해 8080 하나로 서빙한다.
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+  },
+});
