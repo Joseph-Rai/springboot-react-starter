@@ -1,10 +1,10 @@
 # 🧱 Spring Boot + React 실무형 스타터
 
 > "Hello World"가 아니라, 새 서비스·사이드 프로젝트를 시작할 때 **바로 복사해서 쓰는 실무 골격**.
-> Spring Boot 3 + React 18(Vite) + TanStack Query 기반의 백엔드/프론트엔드 스타터 템플릿입니다.
+> Spring Boot 4.2 + React 19(Vite) + TanStack Query 기반의 백엔드/프론트엔드 스타터 템플릿입니다.
 
-- **Backend**: Spring Boot 3.3, Java 17, Gradle, Spring Data JPA, SpringDoc OpenAPI 3 (Swagger UI), H2(로컬/테스트)
-- **Frontend**: React 18, TypeScript, Vite 7, TanStack Query 5, React Router 7, Axios
+- **Backend**: Spring Boot 4.2.1, Java 17, Gradle 9.9(wrapper), Spring Data JPA, SpringDoc OpenAPI 3 (Swagger UI), H2(로컬/테스트)
+- **Frontend**: React 19.3, TypeScript, Vite 7, TanStack Query 5, React Router 7, Axios
 - **핵심 내용**
   - 공통 감사 컬럼 6종 `BaseEntity` + `@SQLRestriction` / `@SQLDelete` Soft Delete + `AuditorAware`
   - Primary / Secondary **멀티 DataSource** 분리 스켈레톤
@@ -22,7 +22,7 @@
 
 ```
 springboot-react-starter/
-├── backend/                     # Spring Boot 3 (Gradle, Java 17)
+├── backend/                     # Spring Boot 4.2 (Gradle 9, Java 17)
 │   ├── build.gradle
 │   ├── gradlew / gradlew.bat
 │   └── src
@@ -42,7 +42,7 @@ springboot-react-starter/
 │       └── test
 │           ├── java/com/example/starter # SampleControllerTest, SampleServiceTest, SampleRepositoryTest
 │           └── resources/application-test.yml
-└── frontend/                    # React 18 + TypeScript + Vite
+└── frontend/                    # React 19 + TypeScript + Vite
     ├── vite.config.ts           # server.proxy: /api → http://localhost:8080
     ├── index.html
     └── src
@@ -81,7 +81,7 @@ springboot-react-starter/
                 └─ React Router 가 화면 전환 담당
 ```
 
-- `cd frontend && npm run build` → `dist/` 생성 → `cd backend && ./gradlew copyFrontend bootJar` → `dist` 가 `backend/src/main/resources/static`으로 복사되어 **jar 하나**에 들어간다.
+- `cd frontend && npm run build` → Vite `build.outDir` 설정으로 `backend/src/main/resources/static/`에 **직접 출력**(`emptyOutDir: true`로 이전 해시 파일 정리) → `cd backend && ./gradlew bootJar` → 별도 복사 없이 **jar 하나**에 정적 자산이 들어간다.
 - 운영에서는 프론트와 API가 같은 출처(8080)라 **CORS 설정이 필요 없다.**
 - `SpaRoutingInterceptor`는 `GET` 요청 중 아래를 제외하고 `forward:/index.html` 처리한다.
   - 제외 경로: `/api/**`, `/swagger-ui/**`, `/v3/api-docs/**`, `/actuator/**`, `/error`
@@ -117,7 +117,7 @@ springboot-react-starter/
 public class Sample extends BaseEntity { ... }
 ```
 
-- **`@SQLRestriction`**: Hibernate 6.3부터 기존 `@Where`는 deprecated 되었고 `@SQLRestriction`이 공식 대체다(Hibernate 6.5 = Spring Boot 3.3). 모든 SELECT에 `DEL_YN = 'N'` 조건이 자동으로 붙어, Repository 파생 쿼리/JPQL 어디서든 삭제된 행이 조회되지 않는다.
+- **`@SQLRestriction`**: Hibernate 6.3부터 기존 `@Where`는 deprecated 되었고 `@SQLRestriction`이 공식 대체다(Hibernate 7.4 = Spring Boot 4.2). 모든 SELECT에 `DEL_YN = 'N'` 조건이 자동으로 붙어, Repository 파생 쿼리/JPQL 어디서든 삭제된 행이 조회되지 않는다.
 - **`@SQLDelete`**: `repository.delete(entity)` 호출 시 실제 `DELETE` 대신 `UPDATE ... SET DEL_YN = 'Y'`를 실행한다. 조회 쿼리를 하나하나 신경 쓰지 않아도 Soft Delete가 일관되게 동작한다.
 - **주의할 점**
   - `@SQLRestriction`은 **native query에는 적용되지 않는다.** 삭제된 행까지 조회해야 하는 관리 화면 등에서는 native query 또는 별도 쿼리를 사용한다.
@@ -140,7 +140,7 @@ public class Sample extends BaseEntity { ... }
 ### 2-5. API 버저닝 + Swagger
 
 - 모든 API 경로는 `/api/v1/**`로 시작한다. 향후 호환성 깨지는 변경이 있으면 `/api/v2`를 병행한다.
-- SpringDoc OpenAPI 3(`springdoc-openapi-starter-webmvc-ui:2.6.0`)로 Swagger UI를 `/swagger-ui.html`에서 제공한다. 컨트롤러에는 `@Tag`, `@Operation`, DTO에는 `@Schema`로 문서를 붙였다.
+- SpringDoc OpenAPI 3(`springdoc-openapi-starter-webmvc-ui:3.3.1`)로 Swagger UI를 `/swagger-ui.html`에서 제공한다. 컨트롤러에는 `@Tag`, `@Operation`, DTO에는 `@Schema`로 문서를 붙였다.
 
 ### 2-6. 인증 스켈레톤 (세션 기반 데모)
 
@@ -167,14 +167,23 @@ public class Sample extends BaseEntity { ... }
 | Service | `mock()` + `new` 생성자 주입 | Spring 컨텍스트 없이 의존성을 직접 갈아끼워 비즈니스 규칙(커서 계산, size 정규화, 예외)만 빠르게 검증한다. |
 | Repository | `@DataJpaTest` + H2 | 엔티티 매핑, 감사 컬럼 자동 채움, `@SQLRestriction`/`@SQLDelete` 동작을 실제 SQL로 검증한다. `@Import(JpaAuditConfig.class)`로 Auditing을 활성화하며, Secondary DataSource용 **커스텀 테스트 애노테이션** 확장 방법은 `SampleRepositoryTest` 주석에 정리했다. |
 
+### 2-9. Spring Boot 4.2 · Gradle 9 · React 19 업그레이드 메모
+
+- **Spring Boot 4 모듈화**: `spring-boot-starter-web` → `spring-boot-starter-webmvc`로 이름이 바뀌었고, 테스트는 기술별 test starter(`spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`)를 쓴다. `@DataJpaTest`는 `org.springframework.boot.data.jpa.test.autoconfigure`, `DataSourceProperties`는 `org.springframework.boot.jdbc.autoconfigure` 패키지로 이동했다.
+- **Gradle 9.9.4 + 네이티브 BOM**: Spring Boot 4.2는 Gradle 8.14+ 또는 9.x를 요구한다. `io.spring.dependency-management` 플러그인은 Gradle 9.x를 지원하지 않아(1.1.7 = 8.x까지) 제거하고, `platform(SpringBootPlugin.BOM_COORDINATES)`로 Spring Boot BOM을 가져와 의존성 버전을 관리한다.
+- **Jackson 3**: Spring Boot 4의 기본 JSON 라이브러리는 Jackson 3(`tools.jackson`)다. 날짜/시간 직렬화 설정은 `spring.jackson.datatype.datetime.write-dates-as-timestamps`으로 옮겨졌다(기본값 `false` = ISO-8601 문자열).
+- **SpringDoc 3.3.x**: `springdoc-openapi-starter-webmvc-ui:3.3.1`은 Spring Boot 4.2.x 호환 라인이다(swagger-core 3.0 / Jackson 3).
+- **React 19.3**: `react`/`react-dom` `^19.3.0`, `@types/react` `^19.3.4`, `@types/react-dom` `^19.3.0`. 기존 컴포넌트·훅 코드는 변경 없이 typecheck/build를 통과한다.
+
 ---
 
 ## 3. 실행 방법
 
 ### 사전 요구사항
 
-- JDK 17 이상
+- JDK 17 이상 (Spring Boot 4.2 요구사항: Java 17 ~ 27)
 - Node.js 20.19 이상 (또는 22.12 이상, Vite 7 요구사항) · npm 포함
+- Gradle은 저장소에 포함된 wrapper(9.9.4)로 자동 다운로드된다.
 
 ### 3-1. 백엔드 실행 (로컬 개발)
 
@@ -216,13 +225,13 @@ npm run build
 ### 3-4. 단일 서버 배포 (frontend + backend 한 번에)
 
 ```bash
-# 1) 프론트 빌드
+# 1) 프론트 빌드 — Vite 가 backend/src/main/resources/static 으로 직접 출력한다
 cd frontend
 npm run build
 
-# 2) dist 를 backend 정적 리소스로 복사하고 실행 가능한 jar 빌드
+# 2) 정적 리소스가 포함된 실행 가능한 jar 빌드 (별도 복사 태스크 없음)
 cd ../backend
-./gradlew copyFrontend bootJar
+./gradlew bootJar
 
 # 3) 운영 프로필로 실행 (DB 접속 정보는 환경 변수 또는 application-prod.yml 로 주입)
 java -jar build/libs/springboot-react-starter-backend-0.1.0.jar --spring.profiles.active=prod
