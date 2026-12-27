@@ -1,0 +1,28 @@
+# 로컬 개발용 프로필 — H2 인메모리 DB 2개(Primary / Secondary)로 바로 실행된다.
+spring:
+  datasource:
+    primary:
+      url: jdbc:h2:mem:starter;MODE=MySQL;DB_CLOSE_DELAY=-1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+      hikari:
+        pool-name: primary-pool
+        maximum-pool-size: 10
+    secondary:
+      url: jdbc:h2:mem:starter-secondary;MODE=MySQL;DB_CLOSE_DELAY=-1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+      hikari:
+        pool-name: secondary-pool
+        maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

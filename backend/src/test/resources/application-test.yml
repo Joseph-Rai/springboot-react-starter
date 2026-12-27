@@ -1,0 +1,24 @@
+# 테스트 프로필 — 인메모리 H2.
+# primary/secondary 항목은 MultiDataSourceConfig 가 로드될 경우를 대비한 설정이고,
+# url 항목은 DataSourceAutoConfiguration 이 직접 DataSource 를 만들 때 사용된다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:starter_test;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+    primary:
+      url: jdbc:h2:mem:starter_test_primary;DB_CLOSE_DELAY=-1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+    secondary:
+      url: jdbc:h2:mem:starter_test_secondary;DB_CLOSE_DELAY=-1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    show-sql: false
