@@ -10,8 +10,11 @@ spring:
     # 운영 배포에서는 SPRING_PROFILES_ACTIVE=prod 로 덮어쓴다.
     default: dev
   jackson:
-    serialization:
-      write-dates-as-timestamps: false
+    # Jackson 3: 날짜/시간을 ISO-8601 문자열로 직렬화한다.
+    # (Boot 4 부터 WRITE_DATES_AS_TIMESTAMPS 는 SerializationFeature 가 아니라 DateTimeFeature 로 이동했다)
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
   jpa:
     open-in-view: false
     properties:

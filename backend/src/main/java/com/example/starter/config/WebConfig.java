@@ -11,7 +11,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * 단일 서버 배포(backend jar 하나로 React SPA 까지 서빙)를 위한 웹 MVC 설정.
  *
  * <ul>
- *   <li>정적 리소스: {@code frontend/dist} 를 {@code src/main/resources/static} 으로 복사한 산출물을 서빙한다.</li>
+ *   <li>정적 리소스: Vite {@code build.outDir} 로 {@code src/main/resources/static} 에 직접 생성된 산출물을 서빙한다.</li>
  *   <li>{@link SpaRoutingInterceptor}: API/문서/정적 파일이 아닌 GET 요청을 {@code /index.html} 로 포워딩한다.</li>
  * </ul>
  *
