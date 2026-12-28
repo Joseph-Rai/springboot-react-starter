@@ -99,14 +99,11 @@
 - 이전 턴의 로그 누락을 발견하면 즉시 누락 사실과 원인을 기록하고, 가능한 범위에서 복구한다.
 - 로그 파일은 프로젝트 변경 이력으로 관리하며 Git 커밋 대상에 포함한다.
 
-## 6. Maven 테스트 JDK
+## 6. Gradle 테스트 JDK
 
-- AI 에이전트가 `mvn test`를 실행할 때는 반드시 프로젝트 JDK를 사용한다.
-- 이 프로젝트의 Maven 컴파일 대상 Java 버전은 `pom.xml`의 `java.version`에 정의된 **Java
-17**이다. 테스트 실행 전에 `JAVA_HOME`과 `java -version`이 프로젝트 JDK 17을 가리키는지
-확인한다.
-- 시스템 기본 JDK나 에이전트 런타임 JDK가 프로젝트 JDK와 다르면, 프로젝트 JDK를 사용하도록 환경을 설정한 뒤에만
-`mvn test`를 실행한다.
+- AI 에이전트가 `./gradlew test`를 실행할 때는 반드시 프로젝트 JDK를 사용한다.
+- 이 프로젝트의 Gradle 컴파일 대상 Java 버전은 `backend/build.gradle`의 Java toolchain(`languageVersion = JavaLanguageVersion.of(17)`)에 정의된 **Java 17**이다. 테스트 실행 전에 `JAVA_HOME`과 `java -version`이 프로젝트 JDK 17을 가리키는지 확인한다.
+- 테스트는 `backend/` 디렉터리에서 Gradle Wrapper(`backend/gradlew`)로 `./gradlew test`를 실행한다. 시스템 기본 JDK나 에이전트 런타임 JDK가 프로젝트 JDK와 다르면, 프로젝트 JDK를 사용하도록 환경을 설정한 뒤에만 `./gradlew test`를 실행한다.
 
 ## 7. 설계·계획 문서 위치
 
