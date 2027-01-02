@@ -2,6 +2,8 @@
 
 > "Hello World"가 아니라, 새 서비스·사이드 프로젝트를 시작할 때 **바로 복사해서 쓰는 실무 골격**.
 > Spring Boot 4.2 + React 19(Vite) + TanStack Query 기반의 백엔드/프론트엔드 스타터 템플릿입니다.
+>
+> 이 스타터 위에 만든 실제 서비스: **[Oxstone PDF OCR](https://pdf.oxstone.net)** — 파일이 서버로 전송되지 않는 무료 PDF 변환 · 글자 인식 웹앱
 
 - **Backend**: Spring Boot 4.2.1, Java 17, Gradle 9.9(wrapper), Spring Data JPA, SpringDoc OpenAPI 3 (Swagger UI), H2(로컬/테스트)
 - **Frontend**: React 19.3, TypeScript, Vite 7, TanStack Query 5, React Router 7, Axios
